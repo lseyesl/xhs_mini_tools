@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 230">
+<defs><filter id="shadow" x="-25%" y="-25%" width="155%" height="160%"><feDropShadow dx="1" dy="3" stdDeviation="2" flood-color="#101a33" flood-opacity=".65"/></filter></defs>
+<g filter="url(#shadow)" stroke-linejoin="round">
+<!-- Far legs, cut from darker stock -->
+<path fill="#8b543b" d="m119 142-15 37-35 8-5 13 9 2 8-8 38-6 23-38Zm56-2 11 32 36-14 12-10-7-5-12 9-20 3-3-27Z"/>
+<!-- Bag and flowing scarf -->
+<path fill="#8b593a" stroke="#654638" d="m102 96-8-11 16 1-2-9 18 10-6 11q15 32-10 40-39 0-31-20z"/>
+<path fill="#ce5547" d="M151 89Q113 99 91 79T43 65Q26 70 12 59q5 16 31 12l-11 9q23 4 29-2 15-5 30 8 23 22 62 13Z"/>
+<!-- Stag body, four running legs, raised head -->
+<path fill="#b8794d" stroke="#784b37" stroke-width="2" d="M96 126q-12 3-21-7 0 16 14 23-7 26 13 29l-14 13-31-1-9 9 7 5 8-5 32 4 28-20 18-15q23 9 47 0l20 18 29-10 14 2 6-8-14-4-29 4-10-15q14-13 21-35l9-16q19 6 37-2 10-4 10-13l-10-7-19 1-10-11-14-2-16-12q-4 12 3 20l-13 12-25 21q-20 10-41 8-23-8-44 3Z"/>
+<path fill="#e9bd86" d="M211 106q13-10 23-24l13 5 24-1 12-5q2 8-12 12-18 6-29 1-10 29-24 40l-7-5 6-11-9 5z"/>
+<path fill="#463136" d="m267 74 13 1 5 6-6 5-10-4z"/><circle cx="249" cy="77" r="2.8" fill="#302938"/>
+<!-- Antler branches -->
+<path d="M236 70q-12-14-18-35l-1-16m5 29-20-8-8-13m37 35 8-18 1-14m-21 6-11-11-1-13m33 55q9-12 13-27l-1-16m-1 23 13-12 3-12" fill="none" stroke="#e6c38c" stroke-width="4.5" stroke-linecap="round"/>
+<path fill="#ce5649" d="m202 115 9-10 23 11-6 10z"/><circle cx="223" cy="127" r="5" fill="#edbd68"/>
+<!-- Printed saddle and coat -->
+<path fill="#425c62" stroke="#edc98f" stroke-width="3" d="m113 121 62 1-7 31q-29 4-59-9Z"/><path d="m118 137 7-4 7 7 7-5 7 7 7-5 9 5" fill="none" stroke="#e6bd80" stroke-width="2"/>
+<path fill="#7b3b39" d="m122 114 38 3-4 23-13 8-15-7 5-14z"/><path fill="#342f39" d="m142 139 15 1-1 8 12 3q4 6-6 7l-22-5z"/>
+<path fill="#ba423b" stroke="#853d35" stroke-width="2" d="m133 74 22 2 13 18 18 13-6 10-18-5-3 13q-29 5-54-9l13-29z"/>
+<path fill="#f0dfbb" d="m108 112 52 10-1 8q-29 4-55-10zm67-10 9 5-5 10-8-5z"/>
+<path fill="none" stroke="#bf965d" stroke-width="2" d="M181 110q30 30 65-20"/>
+<path fill="#d9a072" d="m182 106 10 3-3 6-10 1z"/>
+<!-- Face, beard, soft red cap -->
+<ellipse cx="149" cy="67" rx="18" ry="20" fill="#e3ae87"/><circle cx="165" cy="68" r="5" fill="#d58e72"/>
+<circle cx="159" cy="63" r="1.7" fill="#332e33"/>
+<path fill="#f3e4c5" d="m129 61 10 1 3 11 9-4 8 2 5 4 6-3q2 16-14 27l-2-6-7 5-2-9-6 3q-10-13-10-31z"/>
+<path fill="#d8c6a4" d="m135 76 5 7 3-3 2 9-6-3zm17 1q6 4 13 0-4 6-9 5z"/>
+<path fill="#c04940" d="M129 60q1-17 12-28-15-5-25 5l-7 12-6-4q4-22 24-27 19-5 28 13l9 22z"/>
+<path fill="#f5e7cd" d="m128 54 34-6 4 10-38 6z"/>
+<g fill="#e1ab7b"><ellipse cx="101" cy="136" rx="3.5" ry="2"/><ellipse cx="108" cy="132" rx="3.5" ry="2"/><ellipse cx="111" cy="139" rx="3.5" ry="2"/></g>
+</g></svg>

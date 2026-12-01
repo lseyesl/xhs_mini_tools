@@ -1,0 +1,12 @@
+{
+  "name": "@xhs-mini-tools/santa-wait",
+  "version": "0.1.0",
+  "private": true,
+  "description": "《圣诞老人，等一下！》复古立体贺卡互动小工具",
+  "scripts": {
+    "dev": "python3 -m http.server 4174 --bind 127.0.0.1 --directory src",
+    "build": "mkdir -p dist && cp src/index.html src/app.js src/style.css src/rider.svg src/village.svg dist/",
+    "check": "node --check src/app.js && node ../../.agents/skills/minitool-zip-builder/scripts/audit_artifact.mjs src",
+    "package:zip": "pnpm run build && pnpm run check && python3 scripts/package.py"
+  }
+}
