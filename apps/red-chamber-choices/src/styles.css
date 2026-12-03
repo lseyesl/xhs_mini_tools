@@ -433,26 +433,60 @@ h1, h2, h3 { font-family: var(--serif); }
 
 .guide-sheet { max-width: 520px; }
 .guide-sheet h1 { font-size: 29px; }
-#guide-options { margin: 14px 0; }
+#guide-options { display: flex; margin: 16px -4px 14px; }
+#guide-options > p { margin: 0 4px; }
 .guide-card {
-  display: block;
-  width: 100%;
-  margin: 0 0 9px;
-  padding: 9px 13px;
+  --portrait-paper: #e7d0c1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0 4px;
+  padding: 6px 5px 9px;
   border: 1px solid #a08258;
-  border-left: 4px solid #874d3e;
-  border-radius: 6px 2px;
+  border-radius: 8px 4px;
   background: linear-gradient(155deg, #fff3d7, #eddbb3);
-  box-shadow: 0 2px #9475524d;
+  box-shadow: inset 0 0 0 2px #fff1c999, 0 3px #94755268;
   color: var(--ink);
-  text-align: left;
+  text-align: center;
 }
-.guide-card[data-guide="baochai"] { border-left-color: #916a3c; }
-.guide-card[data-guide="xiangyun"] { border-left-color: #4f687a; }
-.guide-card strong { font: bold 20px var(--serif); }
-.guide-card .guide-theme { margin-left: 9px; color: #684332; }
-.guide-card span:not(.guide-theme), .guide-card small { display: block; margin-top: 3px; }
-.guide-card small { color: #584c39; }
+.guide-card[data-guide="baochai"] { --portrait-paper: #e8d197; }
+.guide-card[data-guide="xiangyun"] { --portrait-paper: #cbdad6; }
+.guide-card:active { transform: translateY(1px); }
+.guide-portrait {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 110px;
+  height: clamp(86px, 27vw, 142px);
+  border: 1px solid #a0825877;
+  border-radius: 6px 3px;
+  background: radial-gradient(ellipse at 50% 30%, #fff1cf, var(--portrait-paper) 78%);
+}
+.guide-portrait img {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 125%;
+  height: auto;
+  transform: translateX(-50%);
+}
+.guide-card strong { display: block; margin-top: 7px; font: bold 19px var(--serif); white-space: nowrap; }
+.guide-card small { display: block; margin-top: 3px; color: #584c39; }
+@media (max-width: 360px) {
+  .guide-card strong { font-size: 16px; }
+}
+@media (max-height: 480px) {
+  #guide-view .guide-sheet {
+    max-height: calc(100% - 80px - var(--top) - var(--bottom));
+    margin-top: 28px;
+  }
+  #guide-title { font-size: 24px; }
+  #guide-options { margin-top: 8px; margin-bottom: 9px; }
+  .guide-portrait { height: 66px; }
+  .guide-portrait img { width: 94px; }
+}
 #change-guide { margin-top: 4px; }
 @media (max-height: 640px) {
   .game[data-scenery="model"] #change-guide { margin-left: 6px; }

@@ -198,12 +198,14 @@
   function goGuides() {
     get('guide-options').innerHTML = Object.keys(data.guides).map(function (id) {
       const guide = data.guides[id];
-      const route = guide.route.map(function (stop) { return data.scenes[stop].place; }).join(' → ');
       const count = progressCount(id);
-      const progress = count ? ' · ' + (count === guide.route.length ? '已走完' : '已游 ' + count + ' / ' + guide.route.length) : '';
+      const progress = count >= guide.route.length ? '已走完' : '已游 ' + count + ' / ' + guide.route.length;
       return `<button type="button" class="guide-card" data-guide="${id}">
-        <strong>${guide.name}</strong><span class="guide-theme">${guide.theme}${progress}</span>
-        <span>${guide.description}</span><small>${route}</small>
+        <span class="guide-portrait">
+          <img src="./assets/papercraft/${id}.webp" alt="">
+        </span>
+        <strong>${guide.name}</strong>
+        ${count ? '<small>' + progress + '</small>' : ''}
       </button>`;
     }).join('');
     show('guide', true);

@@ -53,6 +53,32 @@ LAYOUTS = {
 }
 
 
+GUIDE_MAPS = {
+    "baochai": {
+        "portrait": {
+            "stops": ((.70,.70),(.30,.54),(.68,.35),(0,0)),
+            "controls": ((.45,.74),(.50,.56),(0,0)),
+        },
+        "landscape": {
+            "stops": ((.76,.67),(.50,.45),(.24,.64),(0,0)),
+            "controls": ((.68,.46),(.36,.64),(0,0)),
+        },
+        "stations": (0,1,2),
+    },
+    "xiangyun": {
+        "portrait": {
+            "stops": ((0,0),(.36,.36),(.61,.50),(.31,.69)),
+            "controls": ((0,0),(.42,.53),(.57,.68)),
+        },
+        "landscape": {
+            "stops": ((0,0),(.70,.37),(.49,.56),(.23,.69)),
+            "controls": ((0,0),(.66,.63),(.32,.53)),
+        },
+        "stations": (1,2,3),
+    },
+}
+
+
 def linear(hex_color):
     def channel(value):
         return value / 12.92 if value <= .04045 else ((value + .055) / 1.055) ** 2.4
@@ -94,12 +120,20 @@ def material(name, pair):
 
 
 class Garden:
-    def __init__(self, layout):
+    def __init__(self, layout, guide):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         self.scene = bpy.context.scene
         self.layout = layout
+        self.stations = layout.get("stations", range(4))
         self.random = random.Random(95)
-        self.mats = {name: material(name, pair) for name, pair in PAPER.items()}
+        stock = dict(PAPER)
+        if guide == "baochai":
+            stock.update(land=("#B4A06B", "#D1B681"), bank=("#BB9F62", "#E8CB95"),
+                         lake=("#6D8264", "#879975"))
+        elif guide == "xiangyun":
+            stock.update(land=("#657F7B", "#9BB3A2"), bank=("#8C9B84", "#BCC2A3"),
+                         lake=("#395771", "#597F99"), ripple=("#739AB2", "#BAD0CE"))
+        self.mats = {name: material(name, pair) for name, pair in stock.items()}
         self.batch = {}
         self.layer = None
         self.layer_anchors = {}
@@ -132,8 +166,13 @@ class Garden:
         sky = next(node for node in world.node_tree.nodes if node.type == 'BACKGROUND')
         sky.inputs[0].default_value = (.70,.80,.94,1)
         sky.inputs[1].default_value = .30
-        self.lamp("Key", (-9,-8,16), 2700, 8, (1,.84,.64))
-        self.lamp("Fill", (6,1,12), 1250, 12, (.72,.85,1))
+        if guide == "xiangyun":
+            sky.inputs[1].default_value = .23
+            self.lamp("Moon", (-9,-8,16), 2200, 8, (.63,.80,1))
+            self.lamp("Fill", (6,1,12), 730, 12, (.86,.83,.72))
+        else:
+            self.lamp("Key", (-9,-8,16), 2700, 8, (1,.84,.64))
+            self.lamp("Fill", (6,1,12), 1250, 12, (.72,.85,1))
         self.scene.view_settings.view_transform = 'AgX'
         self.scene.view_settings.look = 'AgX - Medium High Contrast'
 
@@ -237,7 +276,7 @@ class Garden:
     def road(self):
         self.road_centers=[]
         self.layer = "paths"
-        for index in range(3):
+        for index in self.stations[:-1]:
             start, end, control = map(Vector, (self.stops[index],self.stops[index+1],self.controls[index]))
             centers= [(1-t)**2*start+2*(1-t)*t*control+t*t*end for t in (j/65 for j in range(66))]
             self.road_centers.extend(centers)
@@ -258,7 +297,8 @@ class Garden:
                     self.box("road", *corner, .071, .108,.028,.015,yaw)
             if index == 2:
                 self.bridge(centers)
-        for index,(x,y) in enumerate(self.stops):
+        for index in self.stations:
+            x,y = self.stops[index]
             self.layer = f"foundation-{index}"
             self.layer_anchors[self.layer] = (x,y,.02)
             self.disc("shade",x,y,.46,.40,.023,.044)
@@ -437,7 +477,7 @@ class Garden:
     def planted(self):
         r=self.random
         # The paths and forecourts remain clear, so the interactive figure stays visible.
-        boxes=[Vector((x,y+1.05)) for x,y in self.stops]
+        boxes=[Vector((self.stops[i][0],self.stops[i][1]+1.05)) for i in self.stations]
         for i in range(295):
             u,v=r.uniform(.01,.99),r.uniform(.10,.96)
             if self.inside((u,v),self.water):
@@ -454,7 +494,9 @@ class Garden:
                 self.disc(color,x,y,radius,radius*.68,.005,.05+r.random()*.09,8)
                 if i%5==0:
                     self.flower(x,y,.19,.065)
-        for idx in (0,2,3):
+        for idx in self.stations:
+            if idx == 1:
+                continue
             x,y=self.stops[idx]
             s=(1.05,0,.89,.86)[idx]
             self.building((x,y),("gate","","lodge","pavilion")[idx],s,idx)
@@ -489,6 +531,8 @@ class Garden:
         )
         r = self.random
         for index, center in enumerate(beds):
+            if "stations" in self.layout and self.inside(center, self.water):
+                continue
             x,y = self.ground(center)
             radius=(1.35 if portrait else 1.74)*r.uniform(.84,1.16)
             for tier in range(3):
@@ -509,7 +553,7 @@ class Garden:
                     self.disc(("leaf","bamboo","land")[i%3],tx,ty,.12+r.random()*.14,.13,.10,.075,9)
                     if i%2: self.flower(tx,ty,.187,.056)
 
-    def render(self, output, layers=False):
+    def render(self, output, layers=False, samples=20, denoise=True):
         self.terrain()
         self.road()
         self.planted()
@@ -527,8 +571,8 @@ class Garden:
             if layer in layer_points:
                 layer_points[layer].extend(self.plate_pixel(vertex) for vertex in vertices)
         self.scene.render.engine='CYCLES'
-        self.scene.cycles.samples=20
-        self.scene.cycles.use_denoising=True
+        self.scene.cycles.samples=samples
+        self.scene.cycles.use_denoising=denoise
         self.scene.render.image_settings.file_format='PNG'
         if not layers:
             self.write_render(output)
@@ -578,8 +622,22 @@ def main():
     args.add_argument("layout", choices=LAYOUTS)
     args.add_argument("output", type=Path)
     args.add_argument("--layers", action="store_true", help="render the terrain, landmarks, foundations, and paths separately")
+    args.add_argument("--guide", choices=("daiyu", *GUIDE_MAPS), default="daiyu")
+    args.add_argument("--samples", type=int, default=20)
+    args.add_argument("--no-denoise", action="store_true", help="for Blender builds without OpenImageDenoise")
     options = args.parse_args(sys.argv[sys.argv.index("--")+1:])
-    Garden(LAYOUTS[options.layout]).render(options.output, options.layers)
+    layout = dict(LAYOUTS[options.layout])
+    if options.guide in GUIDE_MAPS:
+        guide_map = GUIDE_MAPS[options.guide]
+        layout.update(guide_map[options.layout], stations=guide_map["stations"])
+    shore_offset = 0
+    if options.guide == "baochai":
+        shore_offset = .19
+    elif options.guide == "xiangyun" and options.layout == "landscape":
+        shore_offset = .15
+    if shore_offset:
+        layout["water"] = tuple((x+shore_offset,y) for x,y in layout["water"])
+    Garden(layout, options.guide).render(options.output, options.layers, options.samples, not options.no_denoise)
 
 
 if __name__ == "__main__":

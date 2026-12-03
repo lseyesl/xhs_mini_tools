@@ -9,11 +9,14 @@
     { base: '#8b9a85', back: '#667f73', bank: '#52715a', edge: '#c4be9a', road: '#969675', water: '#738b84', deep: '#58786f', ink: '#3a5144', shade: '#344940' },
     { base: '#4d6570', back: '#354f5d', bank: '#536b68', edge: '#98a193', road: '#6a7771', water: '#456673', deep: '#314d63', ink: '#e9cf91', shade: '#202c47' }
   ];
+  // Guide stops and path handles match GUIDE_MAPS in scripts/render_map.py.
   const guideScenery = {
     baochai: {
       palette: { base: '#ddc28f', back: '#bd9a71', bank: '#9c9165', edge: '#f3d9ac', road: '#c69b6d', water: '#8d9b86', deep: '#738576', ink: '#67503d', shade: '#63472f' },
-      portrait: [[.70,.70],[.30,.54],[.68,.35]],
-      landscape: [[.76,.67],[.50,.45],[.24,.64]],
+      portrait: { name: 'garden-map-baochai-portrait',
+        stops: [[.70,.70],[.30,.54],[.68,.35],[0,0]], controls: [[.45,.74],[.50,.56],[0,0]] },
+      landscape: { name: 'garden-map-baochai-landscape',
+        stops: [[.76,.67],[.50,.45],[.24,.64],[0,0]], controls: [[.68,.46],[.36,.64],[0,0]] },
       plants: ['elm0','bamboo0','wall','flowers','rock','elm2'],
       mapPieces: [['wall',.84,.30,.75],['house',.18,.36,.71],['wall',.24,.42,.61],
         ['plum3',.15,.75,1.07],['bamboo2',.94,.87,1.14]],
@@ -21,12 +24,15 @@
         [['flowers',.45,.62,1.12],['rock',.63,.65,1.06]],
         [['tea',.32,.62,1.22],['lantern',.66,.46,.83]]],
       routeInk: '#934b31',
+      sceneTint: '#efbb6e26',
       sceneCenter: .56
     },
     xiangyun: {
       palette: { base: '#657d79', back: '#496468', bank: '#415d5f', edge: '#b4b5a0', road: '#78938a', water: '#3d6170', deep: '#2e4c64', ink: '#e5dfbd', shade: '#22394b' },
-      portrait: [[0,0],[.36,.36],[.61,.50],[.31,.69]],
-      landscape: [[0,0],[.70,.37],[.49,.56],[.23,.69]],
+      portrait: { name: 'garden-map-xiangyun-portrait',
+        stops: [[0,0],[.36,.36],[.61,.50],[.31,.69]], controls: [[0,0],[.42,.53],[.57,.68]] },
+      landscape: { name: 'garden-map-xiangyun-landscape',
+        stops: [[0,0],[.70,.37],[.49,.56],[.23,.69]], controls: [[0,0],[.66,.63],[.32,.53]] },
       plants: ['bamboo2','elm1','bamboo3','rock','plum2','bamboo0'],
       mapPieces: [['bridge',.53,.64,.83],['bamboo3',.07,.48,1.15],['plum2',.22,.33,.83],
         ['lantern',.77,.33,.64],['bamboo2',.96,.82,1.08]],
@@ -34,6 +40,7 @@
         [['bamboo1',.37,.59,1.54],['poem',.69,.62,1.16]],
         [['poem',.48,.62,1.22],['bridge',.73,.46,1.47]]],
       routeInk: '#f3d896',
+      sceneTint: '#17334e60',
       sceneCenter: .48
     }
   };
@@ -400,10 +407,11 @@
     function positions() { return map; }
 
     function mapPlate() {
-      return mapPlates[w/h < .92 ? 'portrait' : 'landscape'];
+      return (sceneryProfile || mapPlates)[w/h < .92 ? 'portrait' : 'landscape'];
     }
 
     function growthAssetsReady() {
+      if (sceneryProfile) return false;
       const name = mapPlate().name;
       return [''].concat(mapLayerSuffixes).every(function (suffix) {
         const image = images[name+suffix];
@@ -430,7 +438,7 @@
       const art = mapArtwork;
       context.drawImage(image,art.x,art.y,art.width,art.height);
       strokeRoute(route,'#745440a8',1.4,[2,5],context);
-      strokeRoute(route.slice(0,count),'#9d5338',2.4,[4,5],context);
+      strokeRoute(route.slice(0,count),sceneryProfile ? sceneryProfile.routeInk : '#9d5338',2.4,[4,5],context);
       shadeMap(context);
     }
 
@@ -652,14 +660,13 @@
       h = Math.max(1,canvas.clientHeight);
       density = Math.min(window.devicePixelRatio || 1, 1.5, 1440/w, 1330/h);
       scale = Math.min(w / (w/h < .92 ? 440 : 690), h / 660);
-      const orientation = w/h < .92 ? 'portrait' : 'landscape';
-      map = sceneryProfile && scene === -1 ? sceneryProfile[orientation] : layout(w,h);
+      const plate = mapPlate();
+      map = sceneryProfile && scene === -1 ? plate.stops : layout(w,h);
       mapArtwork = null;
       let controls = null;
       let points = map.map(function (point) { return [point[0]*w, point[1]*h]; });
-      if (scene === -1 && !sceneryProfile) {
-        const plate = mapPlate();
-        if (!reduced.matches) {
+      if (scene === -1) {
+        if (!sceneryProfile && !reduced.matches) {
           mapLayerSuffixes.forEach(function (suffix) { loadArt(plate.name+suffix,false); });
         }
         loadArt(plate.name, false);
@@ -671,8 +678,11 @@
           const x = (w - width) / 2;
           const y = (h - height) / 2;
           const project = function (p) { return [x+p[0]*width, y+p[1]*height]; };
-          mapArtwork = { image: image, x: x, y: y, width: width, height: height, plate: plate,
-            blossoms: project(plate.blossoms), pond: project(plate.pond) };
+          mapArtwork = { image: image, x: x, y: y, width: width, height: height, plate: plate };
+          if (!sceneryProfile) {
+            mapArtwork.blossoms = project(plate.blossoms);
+            mapArtwork.pond = project(plate.pond);
+          }
           points = plate.stops.map(project);
           controls = plate.controls.map(project);
           map = points.map(function (p) { return [p[0]/w,p[1]/h]; });
@@ -933,17 +943,20 @@
 
     function draw(age, lifeTime) {
       if (!g) return;
-      const image = !sceneryProfile && images[sceneArt[scene]];
+      const image = images[sceneArt[scene]];
       const illustrated = !!(image && image.complete && image.naturalWidth);
       const scenery = mapArtwork ? 'model' : illustrated ? 'illustrated' : 'paper';
       if (canvas.parentElement.dataset.scenery !== scenery) canvas.parentElement.dataset.scenery = scenery;
-      const pieces = illustrated ? objects.filter(function (item) { return item.actor; }) : objects;
+      const pieces = illustrated ? objects.filter(function (item) {
+        return item.actor || item.name === 'tea' || item.name === 'poem';
+      }) : objects;
       if (illustrated) {
         const fit = Math.max(w / image.naturalWidth, h / image.naturalHeight);
         const width = image.naturalWidth * fit;
         const height = image.naturalHeight * fit;
         const y = Math.max(h-height, Math.min(0, (h-height)*.6));
         g.drawImage(image, (w-width)/2, y, width, height);
+        if (sceneryProfile) P.rect(g,0,0,w,h,sceneryProfile.sceneTint);
         const shade = g.createLinearGradient(0,0,0,h*.25);
         shade.addColorStop(0,'#1d221dba');
         shade.addColorStop(.57,'#24262165');
@@ -1048,7 +1061,7 @@
         frame = requestAnimationFrame(tick);
         return;
       }
-      if (mapArtwork && !reduced.matches) {
+      if (mapArtwork && mapLife.length && !reduced.matches) {
         const stationsAge = stationsOpened === null ? -1 : now-stationsOpened;
         const revealing = growthPlaying && stationsAge < gardenRevealTime;
         const lifeTime = stationsAge/1000;
@@ -1084,12 +1097,12 @@
       guide = nextGuide;
       sceneryProfile = guideScenery[guide];
       order = nextOrder;
-      mapLife = scene === -1 ? newMapLife() : [];
+      mapLife = scene === -1 && !sceneryProfile ? newMapLife() : [];
       loadArt('daiyu', true);
       if (guide !== 'daiyu') loadArt(guide, true);
       [next, next + 1].forEach(function (index) {
         if (!sceneArt[index]) return;
-        if (!sceneryProfile) loadArt(sceneArt[index], false);
+        loadArt(sceneArt[index], false);
         loadArt(scenePartners[index], true);
       });
       tone = sceneryProfile ? sceneryProfile.palette : palettes[scene+1];

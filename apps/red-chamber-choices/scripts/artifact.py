@@ -18,6 +18,8 @@ FILES = (
     "assets/papercraft/daiyu.webp", "assets/papercraft/matron.webp", "assets/papercraft/zijuan.webp",
     "assets/papercraft/baochai.webp", "assets/papercraft/xiangyun.webp",
     "assets/papercraft/garden-map-portrait.webp", "assets/papercraft/garden-map-landscape.webp",
+    "assets/papercraft/garden-map-baochai-portrait.webp", "assets/papercraft/garden-map-baochai-landscape.webp",
+    "assets/papercraft/garden-map-xiangyun-portrait.webp", "assets/papercraft/garden-map-xiangyun-landscape.webp",
     "assets/papercraft/garden-map-portrait-ground.webp", "assets/papercraft/garden-map-portrait-pieces.webp",
     "assets/papercraft/garden-map-landscape-ground.webp", "assets/papercraft/garden-map-landscape-pieces.webp",
     "assets/papercraft/garden-map-portrait-foundations.webp", "assets/papercraft/garden-map-portrait-paths.webp",

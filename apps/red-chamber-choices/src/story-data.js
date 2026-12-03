@@ -105,12 +105,10 @@ window.redChamberData = {
 
 window.redChamberData.guides = {
   daiyu: {
-    name: '林黛玉', speaker: '黛玉', theme: '花影与诗心', route: [0, 1, 2, 3],
-    description: '从初入贾府走到中秋联诗，由你替黛玉落笔。'
+    name: '林黛玉', speaker: '黛玉', theme: '花影与诗心', route: [0, 1, 2, 3]
   },
   baochai: {
     name: '薛宝钗', speaker: '宝钗', theme: '院里的照应', route: [2, 1, 0],
-    description: '从潇湘馆往外走，看看一座园子怎样靠日常照应维持。',
     stops: [
       { title: '竹窗听雨', lines: [
         '这窗朝着竹子，风过时听着好，雨一大，纸也容易受潮。你替我把案上的两张诗笺往里挪一挪。',
@@ -129,7 +127,6 @@ window.redChamberData.guides = {
   },
   xiangyun: {
     name: '史湘云', speaker: '湘云', theme: '月下寻句', route: [3, 2, 1],
-    description: '从凹晶馆的水边出发，随湘云沿路找能写进诗里的声音。',
     stops: [
       { title: '水面借月', lines: [
         '别只顾抬头。你看水里的月亮，有风时碎成一把银屑，风住了又圆回来。咱们索性在低处坐一会儿。',
