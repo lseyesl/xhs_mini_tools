@@ -284,9 +284,27 @@
     return canvas;
   }
 
+  function tea(g) {
+    layer(g,[[-42,0],[-38,-14],[39,-18],[44,-5]],'#75503b');
+    oval(g,1,-17,20,13,'#657c62');
+    oval(g,-4,-26,12,4,'#a5a778');
+    oval(g,-4,-32,3,3,'#d8bc83');
+    line(g,[[14,-23],[25,-25],[30,-32]],'#9ca577',4);
+    oval(g,-27,-13,8,5,'#cbbd94');
+    oval(g,-27,-16,6,2.4,'#806349');
+  }
+
+  function poem(g) {
+    layer(g,[[-37,-2],[-23,-27],[37,-24],[25,-3]],'#d9cda7');
+    line(g,[[-23,-9],[-12,-22]],'#66726c',1.5);
+    line(g,[[-11,-9],[1,-22]],'#66726c',1.5);
+    line(g,[[4,-10],[15,-22]],'#66726c',1.5);
+    line(g,[[27,-27],[41,-12]],'#664d43',3);
+  }
+
   const artists = {
     gate: architecture('gate'), house: architecture('house'), pavilion: architecture('pavilion'),
-    rock: rock, flowers: flowers, lilies: lilies, wall: wall, bridge: bridge, lantern: lantern,
+    rock: rock, flowers: flowers, lilies: lilies, wall: wall, bridge: bridge, lantern: lantern, tea: tea, poem: poem,
     daiyu: figure('daiyu'), matron: figure('matron'), zijuan: figure('zijuan'),
     baochai: figure('baochai'), xiangyun: figure('xiangyun')
   };

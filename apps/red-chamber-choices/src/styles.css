@@ -457,3 +457,11 @@ h1, h2, h3 { font-family: var(--serif); }
 @media (max-height: 640px) {
   .game[data-scenery="model"] #change-guide { margin-left: 6px; }
 }
+
+.game[data-guide-scenery="baochai"] { --ui-ink: #794e35; --ui-deep: #543422; --ui-pale: #f3e1bc; }
+.game[data-guide-scenery="xiangyun"] { --ui-ink: #3c5c73; --ui-deep: #273e51; --ui-pale: #dce7e5; }
+.game[data-guide-scenery="xiangyun"] .map-heading,
+.game[data-guide-scenery="xiangyun"] .map-heading .setting,
+.game[data-guide-scenery="xiangyun"] .scene-heading { color: #fff0cd; }
+.game[data-guide-scenery="xiangyun"] .map-heading h1,
+.game[data-guide-scenery="xiangyun"] .scene-heading h1 { text-shadow: 0 2px 5px #22394b; }

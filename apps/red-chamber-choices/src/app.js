@@ -56,6 +56,7 @@
   }
 
   function setWorld(animateMap = false) {
+    game.dataset.guideScenery = guideId;
     game.dataset.world = sceneIndex < 0 ? 'map' : sceneAt(sceneIndex).id;
     const order = currentGuide().route;
     world.setScene(sceneIndex < 0 ? -1 : order[sceneIndex], progressCount(), mapStation, animateMap, guideId, order);

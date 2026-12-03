@@ -9,6 +9,34 @@
     { base: '#8b9a85', back: '#667f73', bank: '#52715a', edge: '#c4be9a', road: '#969675', water: '#738b84', deep: '#58786f', ink: '#3a5144', shade: '#344940' },
     { base: '#4d6570', back: '#354f5d', bank: '#536b68', edge: '#98a193', road: '#6a7771', water: '#456673', deep: '#314d63', ink: '#e9cf91', shade: '#202c47' }
   ];
+  const guideScenery = {
+    baochai: {
+      palette: { base: '#ddc28f', back: '#bd9a71', bank: '#9c9165', edge: '#f3d9ac', road: '#c69b6d', water: '#8d9b86', deep: '#738576', ink: '#67503d', shade: '#63472f' },
+      portrait: [[.70,.70],[.30,.54],[.68,.35]],
+      landscape: [[.76,.67],[.50,.45],[.24,.64]],
+      plants: ['elm0','bamboo0','wall','flowers','rock','elm2'],
+      mapPieces: [['wall',.84,.30,.75],['house',.18,.36,.71],['wall',.24,.42,.61],
+        ['plum3',.15,.75,1.07],['bamboo2',.94,.87,1.14]],
+      scenePieces: [[['tea',.73,.63,1.30],['wall',.30,.53,1.0]],
+        [['flowers',.45,.62,1.12],['rock',.63,.65,1.06]],
+        [['tea',.32,.62,1.22],['lantern',.66,.46,.83]]],
+      routeInk: '#934b31',
+      sceneCenter: .56
+    },
+    xiangyun: {
+      palette: { base: '#657d79', back: '#496468', bank: '#415d5f', edge: '#b4b5a0', road: '#78938a', water: '#3d6170', deep: '#2e4c64', ink: '#e5dfbd', shade: '#22394b' },
+      portrait: [[0,0],[.36,.36],[.61,.50],[.31,.69]],
+      landscape: [[0,0],[.70,.37],[.49,.56],[.23,.69]],
+      plants: ['bamboo2','elm1','bamboo3','rock','plum2','bamboo0'],
+      mapPieces: [['bridge',.53,.64,.83],['bamboo3',.07,.48,1.15],['plum2',.22,.33,.83],
+        ['lantern',.77,.33,.64],['bamboo2',.96,.82,1.08]],
+      scenePieces: [[], [['poem',.65,.61,1.20],['plum0',.32,.60,1.33]],
+        [['bamboo1',.37,.59,1.54],['poem',.69,.62,1.16]],
+        [['poem',.48,.62,1.22],['bridge',.73,.46,1.47]]],
+      routeInk: '#f3d896',
+      sceneCenter: .48
+    }
+  };
   const landmarks = ['gate', 'plum0', 'house', 'pavilion'];
   const mapLayerSuffixes = ['-ground', '-paths', '-foundations', '-pieces'];
   const foundationRiseTime = 420;
@@ -328,6 +356,7 @@
     let count = 0;
     let station = 0;
     let guide = 'daiyu';
+    let sceneryProfile;
     let order = [0, 1, 2, 3];
     let journey = null;
     let route = [];
@@ -429,7 +458,7 @@
       if (scene === 1) {
         region(bg,w,h,[[.17,.47],[.44,.33],[.73,.41],[.83,.65],[.66,.76],[.46,.61],[.20,.66]],'#b4987b','#d8ba8b92');
       }
-      if (scene === -1 || scene === 3) {
+      if (scene === 3 || (scene === -1 && guide !== 'baochai')) {
         region(bg,w,h,water,tone.bank,tone.edge);
         bg.save();
         bg.translate(w*.027,0);
@@ -449,7 +478,15 @@
         strokeRoute(route, tone.edge, 22);
         strokeRoute(route, tone.road, 14);
         strokeRoute(route, '#76574d', 1.8, [3, 6]);
-        strokeRoute(route.slice(0, count), '#974e37', 3.2, [6, 5]);
+        strokeRoute(route.slice(0, count), sceneryProfile ? sceneryProfile.routeInk : '#974e37', 3.2, [6, 5]);
+        if (guide === 'xiangyun') drawMoon(.84, .24);
+        if (guide === 'baochai') {
+          region(bg,w,h,[[.59,.14],[.88,.18],[1,.36],[.83,.47],[.66,.39]],tone.edge,tone.road);
+          for (let i = 0; i < 7; i += 1) {
+            const y = h*(.255+i*.02);
+            P.line(bg,[[w*.69,y],[w*.95,y+h*.02]],'#8b644655',1);
+          }
+        }
       } else {
         const walk = walks[scene].map(function (p) { return [p[0]*w,p[1]*h]; });
         path(bg,walk,tone.edge,71*scale);
@@ -472,19 +509,7 @@
             P.oval(bg,x,y,(.9+blossoms()*2.3)*scale,1.05*scale,i%3 ? '#e9bd9a9c' : '#b2696291',blossoms()*6);
           }
         }
-        if (scene === 3) {
-          const x = w*.78;
-          const y = h*.20;
-          P.oval(bg,x,y,40*scale,40*scale,'#e1c88b48');
-          P.oval(bg,x-1,y-1,34*scale,34*scale,'#ead39a');
-          P.oval(bg,x-8*scale,y+4*scale,9*scale,5*scale,'#b1ab84');
-          P.oval(bg,x+5*scale,y-10*scale,7*scale,4*scale,'#b1ab84');
-          for (let i = 0; i < 13; i += 1) {
-            const yLine = h*(.41+i*.022);
-            const width = scale*(14+(i*17)%40);
-            P.line(bg,[[x-width/2,yLine],[x+width/2,yLine]],'#ebce7e83',1.7);
-          }
-        }
+        if (scene === 3 || guide === 'xiangyun') drawMoon(.78, .20);
       }
       const r = P.rng(1241+scene);
       const amount = Math.min(6500,Math.ceil(w*h/95));
@@ -506,6 +531,21 @@
       }
     }
 
+    function drawMoon(left, top) {
+      const x = w*left;
+      const y = h*top;
+      P.oval(bg,x,y,40*scale,40*scale,'#e1c88b48');
+      P.oval(bg,x-1,y-1,34*scale,34*scale,'#ead39a');
+      P.oval(bg,x-8*scale,y+4*scale,9*scale,5*scale,'#b1ab84');
+      P.oval(bg,x+5*scale,y-10*scale,7*scale,4*scale,'#b1ab84');
+      if (scene !== -1 && scene !== 3) return;
+      for (let i = 0; i < 13; i += 1) {
+        const yLine = h*(.41+i*.022);
+        const width = scale*(14+(i*17)%40);
+        P.line(bg,[[x-width/2,yLine],[x+width/2,yLine]],'#ebce7e83',1.7);
+      }
+    }
+
     function compose() {
       if (mapArtwork) {
         objects = [];
@@ -516,10 +556,10 @@
       function put(kind, x, y, size, phase) {
         const depth = .78 + y*.37;
         things.push({ name: kind, x: x*w, y: y*h, size: size*scale*depth, phase: phase || 0,
-          actor: kind === 'daiyu' || kind === scenePartners[scene] });
+          actor: kind === guide || kind === 'daiyu' || kind === scenePartners[scene] });
       }
       const seed = P.rng(836+scene*73);
-      const plants = [
+      const plants = sceneryProfile ? sceneryProfile.plants : [
         ['plum0','plum1','elm2','bamboo0','rock','flowers'],
         ['elm2','bamboo0','wall','elm0','rock','flowers'],
         ['plum0','plum1','plum2','plum3','rock','flowers'],
@@ -534,25 +574,30 @@
         for (let j = 0; j < many; j += 1) {
           const x = center[0] + (seed()-.5)*(wide ? .19 : .30);
           const y = center[1] + (seed()-.5)*.17;
-          const water = (scene === -1 || scene === 3) && x > (y > .83 ? .91 : .79);
+          const water = (scene === 3 || (scene === -1 && guide !== 'baochai')) && x > (y > .83 ? .91 : .79);
           const kind = water ? 'lilies' : plants[(j+index)%plants.length];
           put(kind,x,y,.23+seed()*(scene === -1 ? .38 : .69),.05 + (j%4)*.045);
         }
       });
       if (scene === -1) {
-        map.forEach(function (p,i) {
+        order.forEach(function (i) {
+          const p = map[i];
           put(landmarks[i],p[0],p[1]-.012,i===1 ? 1.12 : .77,i*.065);
           put(i===1 ? 'plum2' : 'lantern',p[0] + (i%2 ? .09 : -.09),p[1]-.011,.46,i*.067);
           put('rock',p[0] + (i%2 ? -.11 : .10),p[1]+.021,.36,i*.067);
         });
-        put('bridge',wide ? .75 : .55,wide ? .52 : .43,.52,.12);
-        put('bamboo2',.02,.99,1.3,.07);
-        put('plum3',.98,.99,1.22,.12);
-        put('wall',.29,.27,.39,.09);
-        put('house',.23,.22,.44,.09);
-        put('wall',.13,.25,.48,.09);
+        if (sceneryProfile) {
+          sceneryProfile.mapPieces.forEach(function (piece) { put.apply(null, piece); });
+        } else {
+          put('bridge',wide ? .75 : .55,wide ? .52 : .43,.52,.12);
+          put('bamboo2',.02,.99,1.3,.07);
+          put('plum3',.98,.99,1.22,.12);
+          put('wall',.29,.27,.39,.09);
+          put('house',.23,.22,.44,.09);
+          put('wall',.13,.25,.48,.09);
+        }
       } else {
-        const mid = wide ? .53 : .51;
+        const mid = sceneryProfile ? sceneryProfile.sceneCenter : wide ? .53 : .51;
         const characterY = wide ? .63 : .59;
         if (scene === 0) {
           put('gate',mid,.45,1.43,0);
@@ -588,6 +633,9 @@
           put(guide === 'xiangyun' ? 'daiyu' : 'xiangyun',wide ? .47 : .48,characterY+.033,1.10,.22);
           put('rock',mid-.18,.65,.64,.17);
         }
+        if (sceneryProfile) {
+          sceneryProfile.scenePieces[scene].forEach(function (piece) { put.apply(null, piece); });
+        }
         put(guide,scene === 3 ? (wide ? .34 : .27) : mid-.07,characterY+.022,1.25,.21);
         put('bamboo3',.023,.92,1.6,.10);
         put(scene===1 ? 'plum1' : 'elm3',.986,.95,1.49,.17);
@@ -604,11 +652,12 @@
       h = Math.max(1,canvas.clientHeight);
       density = Math.min(window.devicePixelRatio || 1, 1.5, 1440/w, 1330/h);
       scale = Math.min(w / (w/h < .92 ? 440 : 690), h / 660);
-      map = layout(w,h);
+      const orientation = w/h < .92 ? 'portrait' : 'landscape';
+      map = sceneryProfile && scene === -1 ? sceneryProfile[orientation] : layout(w,h);
       mapArtwork = null;
       let controls = null;
       let points = map.map(function (point) { return [point[0]*w, point[1]*h]; });
-      if (scene === -1) {
+      if (scene === -1 && !sceneryProfile) {
         const plate = mapPlate();
         if (!reduced.matches) {
           mapLayerSuffixes.forEach(function (suffix) { loadArt(plate.name+suffix,false); });
@@ -884,7 +933,7 @@
 
     function draw(age, lifeTime) {
       if (!g) return;
-      const image = images[sceneArt[scene]];
+      const image = !sceneryProfile && images[sceneArt[scene]];
       const illustrated = !!(image && image.complete && image.naturalWidth);
       const scenery = mapArtwork ? 'model' : illustrated ? 'illustrated' : 'paper';
       if (canvas.parentElement.dataset.scenery !== scenery) canvas.parentElement.dataset.scenery = scenery;
@@ -959,7 +1008,7 @@
         const y = ((p[1]+t*p[2]*(scene===2 ? .20 : .032))%1)*h;
         if (scene === 1) {
           P.oval(g,x,y,3.2*scale,1.4*scale,'#f3c0a1bf',Math.sin(t+i));
-        } else if (scene === 2) {
+        } else if (scene === 2 && guide !== 'xiangyun') {
           P.line(g,[[x,y],[x-4*scale,y+11*scale]],'#deded09b',.8);
         } else if (y > h*.29 && y < h*.73) {
           const radius = (1+Math.sin(t*1.5+i)*.45)*scale;
@@ -1033,16 +1082,17 @@
       growthPlaying = false;
       scene = next;
       guide = nextGuide;
+      sceneryProfile = guideScenery[guide];
       order = nextOrder;
       mapLife = scene === -1 ? newMapLife() : [];
       loadArt('daiyu', true);
       if (guide !== 'daiyu') loadArt(guide, true);
       [next, next + 1].forEach(function (index) {
         if (!sceneArt[index]) return;
-        loadArt(sceneArt[index], false);
+        if (!sceneryProfile) loadArt(sceneArt[index], false);
         loadArt(scenePartners[index], true);
       });
-      tone = palettes[scene+1];
+      tone = sceneryProfile ? sceneryProfile.palette : palettes[scene+1];
       count = progress;
       station = mapStation;
       journey = null;
