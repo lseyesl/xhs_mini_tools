@@ -327,6 +327,8 @@
     let scene = -1;
     let count = 0;
     let station = 0;
+    let guide = 'daiyu';
+    let order = [0, 1, 2, 3];
     let journey = null;
     let route = [];
     let opened = null;
@@ -357,7 +359,7 @@
           onMapLayout();
         }
         if (scene === -1 && pendingReveal && growthAssetsReady()) finishStationReveal();
-        if (name === sceneArt[scene] || name === 'daiyu' || name === scenePartners[scene]) {
+        if (name === sceneArt[scene] || name === guide || name === 'daiyu' || name === scenePartners[scene]) {
           still = null;
           settled = false;
           if (!frame) frame = requestAnimationFrame(tick);
@@ -576,17 +578,17 @@
           put('bamboo3',mid+.28,.56,1.45,.11);
           put('wall',mid-.25,.51,.89,.07);
           put('lantern',mid+.11,.54,.68,.13);
-          put('baochai',mid+.13,characterY,1.14,.23);
+          put(guide === 'baochai' ? 'daiyu' : 'baochai',mid+.13,characterY,1.14,.23);
         } else {
           put('bridge',mid+.26,.37,.93,.03);
           put('pavilion',mid,.49,1.48,.04);
           put('lantern',mid-.23,.51,.91,.12);
           put('lantern',mid+.16,.56,.77,.13);
           put('bamboo1',mid-.27,.55,1.02,.09);
-          put('xiangyun',wide ? .47 : .48,characterY+.033,1.10,.22);
+          put(guide === 'xiangyun' ? 'daiyu' : 'xiangyun',wide ? .47 : .48,characterY+.033,1.10,.22);
           put('rock',mid-.18,.65,.64,.17);
         }
-        put('daiyu',scene === 3 ? (wide ? .34 : .27) : mid-.07,characterY+.022,1.25,.21);
+        put(guide,scene === 3 ? (wide ? .34 : .27) : mid-.07,characterY+.022,1.25,.21);
         put('bamboo3',.023,.92,1.6,.10);
         put(scene===1 ? 'plum1' : 'elm3',.986,.95,1.49,.17);
       }
@@ -627,12 +629,14 @@
           map = points.map(function (p) { return [p[0]/w,p[1]/h]; });
         }
       }
-      route = points.slice(1).map(function (end, index) {
-        const start = points[index];
+      route = order.slice(1).map(function (stop, index) {
+        const previous = order[index];
+        const start = points[previous];
+        const end = points[stop];
         return {
           start: start,
           end: end,
-          control: controls ? controls[index] : [(start[0]+end[0])/2, (start[1]+end[1])/2+h*.045],
+          control: controls ? controls[Math.min(previous, stop)] : [(start[0]+end[0])/2, (start[1]+end[1])/2+h*.045],
           distance: Math.hypot(end[0]-start[0], end[1]-start[1])
         };
       });
@@ -925,7 +929,7 @@
     function mapWalker() {
       const leg = journey && route[journey.from];
       const t = journey ? journey.progress : 0;
-      const point = leg ? routePosition(leg, t) : [map[station][0]*w, map[station][1]*h];
+      const point = leg ? routePosition(leg, t) : [map[order[station]][0]*w, map[order[station]][1]*h];
       const size = .52*scale*(.78 + .37*point[1]/h);
       const swing = leg ? Math.sin(leg.distance * t / (6*scale)) * Math.min(1, t*12, (1-t)*12) : 0;
       return { x: point[0], y: point[1], size: size, swing: swing,
@@ -943,7 +947,7 @@
         const stride = walker.swing*(index ? -1 : 1);
         P.oval(g, foot + 7*stride, -1 - Math.max(0, stride)*3, 5, 2.5, '#4b392e');
       });
-      g.drawImage(P.sprite('daiyu'), -134, -P.depth-2,268,190);
+      g.drawImage(P.sprite(guide), -134, -P.depth-2,268,190);
       g.restore();
     }
 
@@ -1022,14 +1026,17 @@
       }
     }
 
-    function setScene(next, progress, mapStation, animateMap) {
+    function setScene(next, progress, mapStation, animateMap, nextGuide, nextOrder) {
       if (frame) cancelAnimationFrame(frame);
       clearTimeout(revealTimer);
       pendingReveal = null;
       growthPlaying = false;
       scene = next;
+      guide = nextGuide;
+      order = nextOrder;
       mapLife = scene === -1 ? newMapLife() : [];
       loadArt('daiyu', true);
+      if (guide !== 'daiyu') loadArt(guide, true);
       [next, next + 1].forEach(function (index) {
         if (!sceneArt[index]) return;
         loadArt(sceneArt[index], false);

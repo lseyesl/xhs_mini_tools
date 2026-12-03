@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#c9bf99">
-  <title>红楼拾章 · 林黛玉</title>
+  <title>红楼拾章 · 大观园游记</title>
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./story-data.js"></script>
   <script defer src="./story.js"></script>
@@ -21,9 +21,17 @@
       <span class="wordmark" id="wordmark">红楼拾章</span>
       <button class="hud-key" type="button" id="collection" disabled>徽章 <span id="badge-count">0 / 4</span></button>
     </header>
-    <section class="view" id="map-view" aria-labelledby="map-title">
+    <section class="view overlay-view" id="guide-view" aria-labelledby="guide-title">
+      <div class="sheet guide-sheet">
+        <h1 id="guide-title" tabindex="-1">谁陪你逛大观园？</h1>
+        <div id="guide-options"><p>正在展开游园图…</p></div>
+        <button type="button" class="ghost" data-action="map" id="guide-back" hidden>返回游园图</button>
+        <noscript><p>启用 JavaScript 后即可选人物游园。</p></noscript>
+      </div>
+    </section>
+    <section class="view" id="map-view" aria-labelledby="map-title" hidden>
       <div class="map-heading">
-        <p class="setting">林黛玉篇</p>
+        <p class="setting" id="map-guide"></p>
         <h1 id="map-title" tabindex="-1">大观园游记</h1>
       </div>
       <div class="pins" id="pins" aria-label="游园地图的故事地点"></div>
@@ -31,6 +39,7 @@
         <p id="progress">已点亮 0 / 4</p>
         <progress id="map-completion" class="paper-progress" value="0" max="4" aria-label="地图点亮进度"></progress>
         <p id="map-hint" aria-live="polite">点亮第一处地标，开始故事。</p>
+        <button type="button" class="ghost" id="change-guide" disabled>选人物</button>
         <button type="button" class="action" id="view-ending" hidden>翻阅尾声 →</button>
         <noscript><p>启用 JavaScript 后即可进入游园图。</p></noscript>
       </div>

@@ -430,3 +430,30 @@ h1, h2, h3 { font-family: var(--serif); }
   .game[data-scenery="model"] #progress { font-size: 11px; letter-spacing: .06em; }
   .game[data-scenery="model"] #map-completion { width: 34px; margin: 0 0 0 5px; }
 }
+
+.guide-sheet { max-width: 520px; }
+.guide-sheet h1 { font-size: 29px; }
+#guide-options { margin: 14px 0; }
+.guide-card {
+  display: block;
+  width: 100%;
+  margin: 0 0 9px;
+  padding: 9px 13px;
+  border: 1px solid #a08258;
+  border-left: 4px solid #874d3e;
+  border-radius: 6px 2px;
+  background: linear-gradient(155deg, #fff3d7, #eddbb3);
+  box-shadow: 0 2px #9475524d;
+  color: var(--ink);
+  text-align: left;
+}
+.guide-card[data-guide="baochai"] { border-left-color: #916a3c; }
+.guide-card[data-guide="xiangyun"] { border-left-color: #4f687a; }
+.guide-card strong { font: bold 20px var(--serif); }
+.guide-card .guide-theme { margin-left: 9px; color: #684332; }
+.guide-card span:not(.guide-theme), .guide-card small { display: block; margin-top: 3px; }
+.guide-card small { color: #584c39; }
+#change-guide { margin-top: 4px; }
+@media (max-height: 640px) {
+  .game[data-scenery="model"] #change-guide { margin-left: 6px; }
+}

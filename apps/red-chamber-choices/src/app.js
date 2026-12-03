@@ -18,12 +18,26 @@
   let lineIndex = 0;
   let sceneLines = [];
   let selected = '';
-  let screen = 'map';
+  let screen = 'guide';
+  let guideId = 'daiyu';
+  let tourProgress = { baochai: 0, xiangyun: 0 };
   let returnScreen = 'map';
   let storage = null;
   let pendingWrite = Promise.resolve();
   let writeSequence = 0;
   let badgeRevealPending = false;
+
+  function currentGuide() {
+    return data.guides[guideId];
+  }
+
+  function progressCount(id = guideId) {
+    return id === 'daiyu' ? save.choices.length : tourProgress[id];
+  }
+
+  function sceneAt(index) {
+    return data.scenes[currentGuide().route[index]];
+  }
 
   function show(name, focus) {
     if (screen !== name) {
@@ -35,15 +49,16 @@
     }
     screen = name;
     views.forEach(function (panel) { panel.hidden = panel.id !== name + '-view'; });
-    get('home').hidden = name === 'map';
-    get('wordmark').hidden = name !== 'map';
+    get('home').hidden = name === 'map' || name === 'guide';
+    get('wordmark').hidden = name !== 'map' && name !== 'guide';
     get('collection').hidden = name === 'badge';
     if (focus) get(name + '-view').querySelector('h1').focus();
   }
 
   function setWorld(animateMap = false) {
-    game.dataset.world = sceneIndex < 0 ? 'map' : data.scenes[sceneIndex].id;
-    world.setScene(sceneIndex, save.choices.length, mapStation, animateMap);
+    game.dataset.world = sceneIndex < 0 ? 'map' : sceneAt(sceneIndex).id;
+    const order = currentGuide().route;
+    world.setScene(sceneIndex < 0 ? -1 : order[sceneIndex], progressCount(), mapStation, animateMap, guideId, order);
   }
 
   function setStatus(message) {
@@ -94,7 +109,16 @@
           (result.data !== null && typeof result.data !== 'string')) {
         throw new Error('存档格式无法识别');
       }
-      if (result.data) save = story.validateSave(JSON.parse(result.data));
+      if (result.data) {
+        const saved = JSON.parse(result.data);
+        save = story.validateSave(saved);
+        Object.keys(tourProgress).forEach(function (id) {
+          const count = saved.tours && saved.tours[id];
+          if (Number.isInteger(count) && count >= 0 && count <= data.guides[id].route.length) {
+            tourProgress[id] = count;
+          }
+        });
+      }
       storage = miniTool;
     } catch (error) {
       setStatus('未能读取存档，原有记录会保留。你可以在本次打开期间游玩。');
@@ -103,7 +127,7 @@
 
   function persist() {
     if (!storage) return;
-    const snapshot = JSON.stringify(save);
+    const snapshot = JSON.stringify(Object.assign({}, save, { tours: tourProgress }));
     const request = ++writeSequence;
     pendingWrite = pendingWrite.then(async function () {
       try {
@@ -121,18 +145,24 @@
   }
 
   function renderMap(animateEntrance = false) {
-    const count = save.choices.length;
-    const finished = count === data.scenes.length;
-    get('progress').textContent = '已点亮 ' + count + ' / ' + data.scenes.length;
+    const guide = currentGuide();
+    const count = progressCount();
+    const total = guide.route.length;
+    const finished = count === total;
+    get('map-guide').textContent = guide.name + ' · ' + guide.theme;
+    get('progress').textContent = '已点亮 ' + count + ' / ' + total;
+    get('map-completion').max = total;
     get('map-completion').value = count;
-    get('map-hint').textContent = travellingTo !== null ? '黛玉正前往' + data.scenes[travellingTo].place + '。' :
-      finished ? '四处旧景都已点亮。' :
-      count ? '前往' + data.scenes[count].place + '，续读故事。' : '从荣国府开始，逐处点亮地图。';
+    get('map-hint').textContent = travellingTo !== null ? guide.speaker + '正前往' + sceneAt(travellingTo).place + '。' :
+      finished ? '这一路的地标都已点亮。' : count ? '下一站，' + sceneAt(count).place + '。' :
+        '随' + guide.speaker + '从' + sceneAt(0).place + '出发。';
     get('view-ending').hidden = !finished || travellingTo !== null;
+    get('change-guide').disabled = travellingTo !== null;
     renderBadgeCount();
     const pins = get('pins');
     pins.classList.remove('is-revealing', 'is-preparing');
-    pins.innerHTML = data.scenes.map(function (scene, index) {
+    pins.innerHTML = guide.route.map(function (stop, index) {
+      const scene = data.scenes[stop];
       const state = index > count ? 'locked' : index === count ? 'open' : 'done';
       const label = { locked: '锁定', open: '可进入', done: '已点亮，可回看' }[state];
       return `<button type="button" class="pin" data-open="${index}" data-state="${state}"
@@ -157,25 +187,58 @@
 
   function positionPins() {
     const points = world.positions();
+    const order = currentGuide().route;
     get('pins').querySelectorAll('.pin').forEach(function (pin, index) {
-      pin.style.left = points[index][0]*100 + '%';
-      pin.style.top = points[index][1]*100 + '%';
+      pin.style.left = points[order[index]][0]*100 + '%';
+      pin.style.top = points[order[index]][1]*100 + '%';
     });
   }
 
-  function goMap(focus) {
+  function goGuides() {
+    get('guide-options').innerHTML = Object.keys(data.guides).map(function (id) {
+      const guide = data.guides[id];
+      const route = guide.route.map(function (stop) { return data.scenes[stop].place; }).join(' → ');
+      const count = progressCount(id);
+      const progress = count ? ' · ' + (count === guide.route.length ? '已走完' : '已游 ' + count + ' / ' + guide.route.length) : '';
+      return `<button type="button" class="guide-card" data-guide="${id}">
+        <strong>${guide.name}</strong><span class="guide-theme">${guide.theme}${progress}</span>
+        <span>${guide.description}</span><small>${route}</small>
+      </button>`;
+    }).join('');
+    show('guide', true);
+  }
+
+  function startGuide(id) {
+    guideId = id;
+    mapStation = Math.max(0, progressCount() - 1);
+    badgeRevealPending = false;
+    get('guide-back').hidden = false;
+    goMap(true, id === 'daiyu' && !progressCount());
+  }
+
+  function goMap(focus, animateEntrance = false) {
     sceneIndex = -1;
-    setWorld();
-    renderMap();
     show('map', focus);
+    setWorld(animateEntrance);
+    renderMap(animateEntrance);
   }
 
   function goStory(index) {
-    if (index < 0 || index > save.choices.length || !data.scenes[index]) return;
+    if (index < 0 || index > progressCount() || !sceneAt(index)) return;
     sceneIndex = index;
     mapStation = index;
     lineIndex = 0;
-    const scene = data.scenes[index];
+    const scene = sceneAt(index);
+    const guide = currentGuide();
+    if (guide.stops) {
+      sceneLines = guide.stops[index].lines.map(function (line) { return [guide.speaker, line]; });
+      get('chapter').textContent = scene.place + ' · 第' + (index + 1) + '站';
+      get('scene-title').textContent = guide.stops[index].title;
+      setWorld();
+      renderStory();
+      show('scene', true);
+      return;
+    }
     sceneLines = [['旁白', scene.description]].concat(story.dialogue(index, save.choices));
     selected = '';
     get('chapter').textContent = scene.chapter;
@@ -186,11 +249,14 @@
   }
 
   function renderStory() {
-    const scene = data.scenes[sceneIndex];
-    const previousChoice = story.choiceAt(sceneIndex, save.choices[sceneIndex]);
+    const scene = sceneAt(sceneIndex);
+    const previousChoice = guideId === 'daiyu' && story.choiceAt(sceneIndex, save.choices[sceneIndex]);
     const line = sceneLines[lineIndex];
     const panel = get('scene-paper');
-    const advance = sceneIndex === data.scenes.length - 1 ? '翻阅尾声' : '进入下一站';
+    const tour = !!currentGuide().stops;
+    const advance = sceneIndex === currentGuide().route.length - 1 ? '翻阅尾声' : '进入下一站';
+    const nextLabel = lineIndex + 1 < sceneLines.length ? '继续' :
+      tour ? '读完本站' : previousChoice ? '查看这一回的选择' : '作出选择';
 
     if (line) {
       panel.innerHTML = `
@@ -199,7 +265,12 @@
         <div class="paper-controls"><span class="line-count">
           <progress class="paper-progress" value="${lineIndex + 1}" max="${sceneLines.length}" aria-label="本段剧情阅读进度"></progress>
           ${lineIndex + 1} / ${sceneLines.length}</span>
-          <button type="button" class="action" data-action="next">${lineIndex + 1 < sceneLines.length ? '继续' : previousChoice ? '查看这一回的选择' : '作出选择'} →</button></div>`;
+          <button type="button" class="action" data-action="next">${nextLabel} →</button></div>`;
+    } else if (tour) {
+      panel.innerHTML = `
+        <p class="speaker" id="paper-focus" tabindex="-1">${scene.place} · 已点亮</p>
+        <div class="paper-controls journey-controls"><button type="button" class="ghost" data-action="map">回到地图</button>
+          <button type="button" class="action" data-action="advance">${advance} →</button></div>`;
     } else if (previousChoice) {
       panel.innerHTML = `
         <p class="speaker" id="paper-focus" tabindex="-1">${scene.place} · 已落笔</p>
@@ -224,6 +295,10 @@
   function nextLine() {
     if (lineIndex >= sceneLines.length) return;
     lineIndex += 1;
+    if (currentGuide().stops && lineIndex === sceneLines.length && progressCount() === sceneIndex) {
+      tourProgress[guideId] += 1;
+      persist();
+    }
     renderStory();
     get('paper-focus').focus();
   }
@@ -274,6 +349,23 @@
   }
 
   function goResult() {
+    const guide = currentGuide();
+    if (guide.stops) {
+      if (progressCount() !== guide.route.length) return;
+      sceneIndex = guide.route.length - 1;
+      mapStation = sceneIndex;
+      setWorld();
+      get('result-view').removeAttribute('data-badge-theme');
+      get('result-view').innerHTML = `<div class="sheet guide-sheet">
+        <p class="setting">${guide.name} · ${guide.theme}</p>
+        <h1 id="result-title" tabindex="-1">游园记</h1>
+        <p class="speech-text">${guide.ending}</p>
+        <div class="result-actions"><button type="button" class="action" data-action="guides">换个人物游园</button>
+          <button type="button" class="ghost" data-action="map">回到地图</button></div>
+      </div>`;
+      show('result', true);
+      return;
+    }
     const result = story.result(save.choices);
     if (!result) return;
     if (sceneIndex !== data.scenes.length - 1) {
@@ -302,6 +394,7 @@
       <dl class="score-grid" aria-label="三项评分，满分各为一百">${scores}</dl>
       <h3>回看这一局</h3><ol class="recap">${recap}</ol>
       <div class="result-actions"><button type="button" class="action" data-action="replay">再走一回</button>
+        <button type="button" class="ghost" data-action="guides">换个人物游园</button>
         <button type="button" class="ghost" data-action="badges">查看徽章册</button></div>
     </div>`;
     show('result', true);
@@ -340,7 +433,7 @@
 
   function advance() {
     const next = sceneIndex + 1;
-    if (next === data.scenes.length) {
+    if (next === currentGuide().route.length) {
       goResult();
       return;
     }
@@ -361,6 +454,7 @@
     map: function () { goMap(true); },
     replay: replay,
     badges: goBadges,
+    guides: goGuides,
     'badge-effects': playBadgeEffect,
     'close-badges': function () { show(returnScreen, true); }
   };
@@ -370,6 +464,7 @@
     if (!button || button.disabled) return;
     if (button.dataset.open !== undefined) goStory(Number(button.dataset.open));
     if (button.dataset.choice) selectChoice(button);
+    if (button.dataset.guide) startGuide(button.dataset.guide);
     if (button.dataset.action) actions[button.dataset.action](button);
   });
   game.addEventListener('animationend', function (event) {
@@ -378,6 +473,7 @@
     }
   });
   get('home').addEventListener('click', function () { goMap(true); });
+  get('change-guide').addEventListener('click', goGuides);
   get('view-ending').addEventListener('click', goResult);
   get('collection').addEventListener('click', goBadges);
 
@@ -390,11 +486,10 @@
       if (sceneIndex < 0 && !get('home').disabled) positionPins();
     });
   });
-  setWorld(true);
+  setWorld();
   loadSave().then(function () {
-    mapStation = Math.max(0, save.choices.length - 1);
-    if (save.choices.length > 0) setWorld(true);
-    renderMap(true);
+    renderBadgeCount();
+    goGuides();
     ['home', 'collection'].forEach(function (id) { get(id).disabled = false; });
   });
 }());

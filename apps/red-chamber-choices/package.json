@@ -4,7 +4,7 @@
   "private": true,
   "pages": {
     "title": "红楼拾章",
-    "description": "随林黛玉走过大观园，在四回故事里作出选择，收下这一程的徽章。",
+    "description": "从林黛玉、薛宝钗和史湘云中选一位，随她走一段大观园。",
     "cover": "assets/papercraft/garden-map-landscape.webp"
   },
   "scripts": {
